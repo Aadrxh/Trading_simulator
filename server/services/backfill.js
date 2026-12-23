@@ -73,6 +73,6 @@ export async function backfill() {
     setBackfillDone(true);
 
   } catch (err) {
-    console.error("Backfill error: Please run the server again");
+    console.error("Backfill error:", err?.cause?.message || err?.cause?.code || err?.message || err);
   }
 }

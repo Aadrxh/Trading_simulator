@@ -11,7 +11,7 @@ export default function Auth({ onLogin }) {
 
       // 🔒 SECURITY: basic validation
       if (!email || !password) {
-        setError("Missing fields");
+        setError("Please enter both email and password");
         return;
       }
 
@@ -43,33 +43,40 @@ export default function Auth({ onLogin }) {
   };
 
   return (
-    <div className="auth">
-      <h2>Auth</h2>
+    <div className="auth-wrapper">
+      <div className="card auth-card">
+        <h2 className="auth-title">Trading Simulator</h2>
+        <p className="auth-subtitle">Sign in or register to start trading</p>
 
-      <input
-        type="email"
-        placeholder="Email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-      />
+        <input
+          type="email"
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
 
-      <input
-        type="password"
-        placeholder="Password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-      />
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
 
-      <div style={{ marginTop: "10px" }}>
-        <button onClick={() => handleAuth("login")}>Login</button>
-        <button onClick={() => handleAuth("register")}>Register</button>
-      </div>
-
-      {error && (
-        <p style={{ color: "red", marginTop: "10px" }}>
-          {error}
+        <p className="password-hint">
+          For registration: at least 6 characters with uppercase, lowercase, and a number.
         </p>
-      )}
+
+        <div className="auth-actions">
+          <button className="btn-primary" onClick={() => handleAuth("login")}>
+            Login
+          </button>
+          <button onClick={() => handleAuth("register")}>
+            Register
+          </button>
+        </div>
+
+        {error && <p className="auth-error">{error}</p>}
+      </div>
     </div>
   );
 }

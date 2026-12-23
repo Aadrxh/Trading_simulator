@@ -2,7 +2,20 @@ import { WebSocket } from "ws";
 import { pool } from "../db.js";
 import { symbols, lastSaved, lastSentCandle, THROTTLE_MS } from "../state/store.js";
 
-export function connectBinance(wss,triggerMatch) {
+const INITIAL_RETRY_MS = 2000;
+const MAX_RETRY_MS = 30000;
+
+function formatWsError(err) {
+  if (!err) return "Unknown error";
+  if (Array.isArray(err.errors) && err.errors.length) {
+    return err.errors
+      .map((e) => e.message || e.code || String(e))
+      .join("; ");
+  }
+  return err.message || err.code || String(err);
+}
+
+export function connectBinance(wss, triggerMatch, retryDelayMs = INITIAL_RETRY_MS) {
   const streams = symbols
     .map(s => s.split(":")[1].toLowerCase() + "@trade")
     .join("/");
@@ -12,6 +25,7 @@ export function connectBinance(wss,triggerMatch) {
   );
 
   binanceWS.on("open", () => {
+    retryDelayMs = INITIAL_RETRY_MS;
     console.log("Binance WS connected");
   });
 
@@ -22,10 +36,7 @@ export function connectBinance(wss,triggerMatch) {
       );
       process.exit(1);
     }
-    console.log(
-      "Binance WS error:",
-      err.message
-    );
+    console.log("Binance WS error:", formatWsError(err));
   });
 
   binanceWS.on("message", async (msg) => {
@@ -106,7 +117,8 @@ export function connectBinance(wss,triggerMatch) {
   });
 
   binanceWS.on("close", () => {
-    console.log("Reconnecting Binance...");
-    setTimeout(() => connectBinance(wss), 2000); //retrying
+    const nextDelayMs = Math.min(retryDelayMs * 2, MAX_RETRY_MS);
+    console.log(`Reconnecting Binance in ${retryDelayMs / 1000}s...`);
+    setTimeout(() => connectBinance(wss, triggerMatch, nextDelayMs), retryDelayMs);
   });
 }

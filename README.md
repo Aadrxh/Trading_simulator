@@ -119,6 +119,36 @@ This automatically starts:
 - backend
 - TimescaleDB
 
+## 4. Run Without Docker (Independent)
+
+Prerequisites: **Node.js 20+** and local **PostgreSQL** with the **TimescaleDB** extension installed.
+
+1. **Initialize Database**:
+   ```bash
+   createdb trading
+   psql -d trading -f server/schema.sql
+   ```
+
+2. **Create `server/.env`** (use `localhost` instead of `timescaledb`):
+   ```env
+   JWT_SECRET=yourjwtsecret
+   DATABASE_URL=postgresql://postgres:yourpassword@localhost:5432/trading
+   ```
+
+3. **Start Backend** (terminal 1):
+   ```bash
+   cd server
+   npm install
+   node testbin.js
+   ```
+
+4. **Start Frontend** (terminal 2):
+   ```bash
+   cd client
+   npm install
+   npm run dev
+   ```
+
 ---
 
 # Application URLs

@@ -29,15 +29,15 @@ router.post("/register", async (req, res) => {
       });
     }
 
-    if (
-      password.length < 6 ||
-      !/[A-Z]/.test(password) ||
-      !/[a-z]/.test(password) ||
-      !/[0-9]/.test(password)
-    ) {
+    const passwordHints = [];
+    if (password.length < 6) passwordHints.push("at least 6 characters");
+    if (!/[A-Z]/.test(password)) passwordHints.push("one uppercase letter");
+    if (!/[a-z]/.test(password)) passwordHints.push("one lowercase letter");
+    if (!/[0-9]/.test(password)) passwordHints.push("one number");
+
+    if (passwordHints.length > 0) {
       return res.status(400).json({
-        error:
-          "Weak password"
+        error: `Weak password: must contain ${passwordHints.join(", ")}`
       });
     }
 

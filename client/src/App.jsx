@@ -278,52 +278,39 @@ function App() {
     );
   }
 
+  const activePair = selectedSymbol.split(":")[1];
+  const activePrice = prices[selectedSymbol];
+
   return (
     <div className="container">
+      <header className="topbar card">
+        <div className="topbar-brand">
+          <h2 style={{ margin: 0 }}>Trading Simulator</h2>
+          <span className={`status-pill status-${status}`}>
+            <span className="status-dot" />
+            {status}
+          </span>
+        </div>
 
-      <div
-        style={{
-          textAlign: "center",
-          marginBottom: "20px"
-        }}
-      >
+        <div className="symbol-tabs">
+          {SYMBOLS.map(sym => {
+            const label = sym.split(":")[1].replace("USDT", "");
+            return (
+              <button
+                key={sym}
+                className={sym === selectedSymbol ? "symbol-btn active" : "symbol-btn"}
+                onClick={() => setSelectedSymbol(sym)}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
 
-        <h2 style={{ marginBottom: "20px" }}>
-          Trading Simulator
-        </h2>
-
-        <button onClick={logout}>
+        <button className="logout-btn" onClick={logout}>
           Logout
         </button>
-
-        <p
-          style={{
-            color: "#8b949e",
-            margin: 0
-          }}
-        >
-          Status: {status}
-        </p>
-
-        <div style={{ marginTop: "15px" }}>
-
-          {SYMBOLS.map(sym => (
-
-            <button
-              key={sym}
-              onClick={() =>
-                setSelectedSymbol(sym)
-              }
-            >
-              {sym
-                .split(":")[1]
-                .replace("USDT", "")}
-            </button>
-
-          ))}
-
-        </div>
-      </div>
+      </header>
 
       <div className="grid">
 
@@ -331,6 +318,12 @@ function App() {
         <div className="left-column">
 
           <div className="card">
+            <div className="chart-header">
+              <span className="chart-pair">{activePair.replace("USDT", " / USDT")}</span>
+              {activePrice != null && (
+                <span className="chart-price">${activePrice.toLocaleString()}</span>
+              )}
+            </div>
             <Chart
               candles={
                 candles[selectedSymbol] || []
